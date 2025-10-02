@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>House Price Predictor</title>
+  <style>
+    /* Body with background image */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url('https://img.freepik.com/premium-photo/miniature-house-wooden-background-image-property-real-estate_43525-406.jpg'); /* Image in same folder as HTML */
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+    }
+
+    /* Card container */
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      background-color: transparent; /* semi-transparent so image is visible */
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      width: 400px;
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 5px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      border-color: #f2f3f4;
+    }
+
+    button {
+      background: #c9e2ef;
+      color: rgb(62, 60, 60);
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #b2eee9;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #c9e2ef;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #323232;
+      border: 2px dashed #d7d8d9;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🏡 House Price Predictor</h2>
+    <form id="regressionForm">
+      <label>House Sizes (sqft, comma separated):</label>
+      <input type="text" name="x" value="1000,1500,2000,2500,3000">
+
+      <label>Prices ($, comma separated):</label>
+      <input type="text" name="y" value="200000,250000,300000,350000,400000">
+
+      <label>Enter New Size (sqft):</label>
+      <input type="text" name="testx" value="2200">
+
+      <button type="submit">Predict Price</button>
+    </form>
+
+    <div class="result" id="output">Prediction will appear here...</div>
+  </div>
+
+  <script>
+    document.getElementById("regressionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(e.target);
+      const data = new URLSearchParams();
+      for (const [key, value] of formData.entries()) {
+        data.append(key, value);
+      }
+
+      // POST request to backend Node.js /predict endpoint
+      const res = await fetch("/predict", {
+        method: "POST",
+        body: data,
+      });
+
+      const result = await res.json();
+      document.getElementById("output").innerText = "💰 Predicted Price: $" + result.prediction;
+    });
+  </script>
+</body>
+</html>
